@@ -1,4 +1,4 @@
-FROM nginx:alpine
+FROM docker.io/library/nginx:alpine
 
 ARG REPO_HOST=github.com
 ARG RELEASE_PATH=mainsail-crew/mainsail/releases/latest/download/mainsail.zip
