@@ -40,18 +40,17 @@ jobs:
           if [ -f "${GITHUB_WORKSPACE}/firmware/.config" ]; then
             cp "${GITHUB_WORKSPACE}/firmware/.config" .config
           else
-            cat << 'EOF' > .config
-          CONFIG_LOW_LEVEL_OPTIONS=y
-          CONFIG_MACH_RP2040=y
-          CONFIG_BOARD_DIRECTORY="rp2040"
-          CONFIG_MCU="rp2040"
-          CONFIG_CLOCK_FREQ=12000000
-          CONFIG_FLASH_SIZE=0x200000
-          CONFIG_USBSERIAL=y
-          CONFIG_USB_VENDOR_ID=0x1d50
-          CONFIG_USB_DEVICE_ID=0x614e
-          CONFIG_USB_SERIAL_NUMBER_FROM_CHIPID=y
-          EOF
+            printf '%s\n' \
+              'CONFIG_LOW_LEVEL_OPTIONS=y' \
+              'CONFIG_MACH_RP2040=y' \
+              'CONFIG_BOARD_DIRECTORY="rp2040"' \
+              'CONFIG_MCU="rp2040"' \
+              'CONFIG_CLOCK_FREQ=12000000' \
+              'CONFIG_FLASH_SIZE=0x200000' \
+              'CONFIG_USBSERIAL=y' \
+              'CONFIG_USB_VENDOR_ID=0x1d50' \
+              'CONFIG_USB_DEVICE_ID=0x614e' \
+              'CONFIG_USB_SERIAL_NUMBER_FROM_CHIPID=y' > .config
           fi
           make olddefconfig
           make -j$(nproc)
