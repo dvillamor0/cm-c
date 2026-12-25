@@ -1,0 +1,5 @@
+gcodes/*
+!gcodes/.gitkeep
+config/printer-*.cfg
+config/.theme/
+

@@ -1,0 +1,45 @@
+services:
+  klipper:
+    build:
+      context: ./klipper
+    container_name: klipper-riscv64
+    restart: unless-stopped
+    privileged: true
+    volumes:
+      - /dev:/dev
+      - ./config:/opt/printer_data/config
+      - ./gcodes:/opt/printer_data/gcodes
+      - logs:/opt/printer_data/logs
+      - comms:/opt/printer_data/comms
+
+  moonraker:
+    build:
+      context: ./moonraker
+    container_name: moonraker-riscv64
+    restart: unless-stopped
+    depends_on:
+      - klipper
+    volumes:
+      - /dev:/dev
+      - ./config:/opt/printer_data/config
+      - ./gcodes:/opt/printer_data/gcodes
+      - logs:/opt/printer_data/logs
+      - comms:/opt/printer_data/comms
+    ports:
+      - "7125:7125"
+
+  mainsail:
+    build:
+      context: ./mainsail
+    container_name: mainsail-riscv64
+    restart: unless-stopped
+    depends_on:
+      - moonraker
+    ports:
+      - "80:80"
+      - "443:443"
+
+volumes:
+  logs:
+  comms:
+
