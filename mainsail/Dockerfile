@@ -33,7 +33,7 @@ RUN printf '%s\n' \
     '        try_files $uri $uri/ /index.html;' \
     '    }' \
     '    location /websocket {' \
-    '        proxy_pass http://127.0.0;' \
+    '        proxy_pass http://127.0.0.1:7125;' \
     '        proxy_http_version 1.1;' \
     '        proxy_set_header Upgrade $http_upgrade;' \
     '        proxy_set_header Connection "upgrade";' \

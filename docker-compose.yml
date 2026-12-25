@@ -1,5 +1,6 @@
 services:
   klipper:
+    image: localhost/starfiveklipper_klipper:latest
     build:
       context: ./klipper
       network: host
@@ -15,6 +16,7 @@ services:
       - comms:/opt/printer_data/comms
 
   moonraker:
+    image: localhost/starfiveklipper_moonraker:latest
     build:
       context: ./moonraker
       network: host
@@ -31,6 +33,7 @@ services:
       - comms:/opt/printer_data/comms
 
   mainsail:
+    image: localhost/starfiveklipper_mainsail:latest
     build:
       context: ./mainsail
       network: host
