@@ -1,0 +1,76 @@
+name: Compilar Firmware RP2040 (klipper.uf2)
+
+on:
+  workflow_dispatch: # Permite ejecutarlo manualmente con un botón en GitHub
+  push:
+    paths:
+      - '.github/workflows/build-firmware.yml'
+      - 'firmware/.config'
+
+permissions:
+  contents: write # Necesario para que el Action haga commit de klipper.uf2
+
+jobs:
+  build-rp2040:
+    runs-on: ubuntu-latest
+    env:
+      REPO_HOST: github.com
+      REPO_PATH: Klipper3d/klipper.git
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar compilador cruzado ARM (RP2040)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-arm-none-eabi \
+            libnewlib-arm-none-eabi \
+            build-essential \
+            python3
+
+      - name: Clonar Klipper
+        run: |
+          git clone --depth 1 "https://${REPO_HOST}/${REPO_PATH}" /tmp/klipper
+
+      - name: Generar configuración RP2040 (USB) y compilar
+        run: |
+          cd /tmp/klipper
+          if [ -f "${GITHUB_WORKSPACE}/firmware/.config" ]; then
+            cp "${GITHUB_WORKSPACE}/firmware/.config" .config
+          else
+            cat << 'EOF' > .config
+          CONFIG_LOW_LEVEL_OPTIONS=y
+          CONFIG_MACH_RP2040=y
+          CONFIG_BOARD_DIRECTORY="rp2040"
+          CONFIG_MCU="rp2040"
+          CONFIG_CLOCK_FREQ=12000000
+          CONFIG_FLASH_SIZE=0x200000
+          CONFIG_USBSERIAL=y
+          CONFIG_USB_VENDOR_ID=0x1d50
+          CONFIG_USB_DEVICE_ID=0x614e
+          CONFIG_USB_SERIAL_NUMBER_FROM_CHIPID=y
+          EOF
+          fi
+          make olddefconfig
+          make -j$(nproc)
+
+      - name: Guardar klipper.uf2 en el repositorio
+        run: |
+          mkdir -p firmware
+          cp /tmp/klipper/out/klipper.uf2 firmware/klipper.uf2
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add firmware/klipper.uf2
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(firmware): actualizar klipper.uf2 para RP2040"
+            git push
+          fi
+
+      - name: Subir klipper.uf2 como Artifact descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: klipper-rp2040-uf2
+          path: firmware/klipper.uf2
+
