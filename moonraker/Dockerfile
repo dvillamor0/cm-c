@@ -8,7 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git ca-certificates build-essential curl \
     python3 python3-venv python3-dev \
     libffi-dev libssl-dev libjpeg-dev zlib1g-dev \
-    iproute2 systemd \
+    libsodium23 iproute2 systemd \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt
