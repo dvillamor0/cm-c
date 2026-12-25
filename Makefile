@@ -14,7 +14,7 @@ build:
 
 update:
 	$(COMPOSE) $(BUILD_ARGS) build --no-cache
-	$(COMPOSE) up -d --force-recreate
+	$(COMPOSE) $(BUILD_ARGS) up -d --force-recreate
 
 logs:
 	$(COMPOSE) logs -f
