@@ -17,7 +17,7 @@ RUN python3 -m venv /opt/klippy-env && \
     /opt/klippy-env/bin/pip install --no-cache-dir --upgrade pip && \
     /opt/klippy-env/bin/pip install --no-cache-dir -r /opt/klipper/scripts/klippy-requirements.txt
 
-RUN /opt/klippy-env/bin/python -c "import klippy.chelper; klippy.chelper.get_ffi()"
+RUN cd /opt/klipper && /opt/klippy-env/bin/python -c "import klippy.chelper; klippy.chelper.get_ffi()"
 
 ENTRYPOINT ["/opt/klippy-env/bin/python", "/opt/klipper/klippy/klippy.py"]
 CMD ["/opt/printer_data/config/printer.cfg", "-l", "/opt/printer_data/logs/klippy.log", "-a", "/opt/printer_data/comms/klippy.sock"]
