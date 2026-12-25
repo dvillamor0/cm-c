@@ -39,20 +39,21 @@ jobs:
           cd /tmp/klipper
           if [ -f "${GITHUB_WORKSPACE}/firmware/.config" ]; then
             cp "${GITHUB_WORKSPACE}/firmware/.config" .config
+            make olddefconfig
           else
-            printf '%s\n' \
-              'CONFIG_LOW_LEVEL_OPTIONS=y' \
-              'CONFIG_MACH_RP2040=y' \
-              'CONFIG_BOARD_DIRECTORY="rp2040"' \
-              'CONFIG_MCU="rp2040"' \
-              'CONFIG_CLOCK_FREQ=12000000' \
-              'CONFIG_FLASH_SIZE=0x200000' \
-              'CONFIG_USBSERIAL=y' \
-              'CONFIG_USB_VENDOR_ID=0x1d50' \
-              'CONFIG_USB_DEVICE_ID=0x614e' \
-              'CONFIG_USB_SERIAL_NUMBER_FROM_CHIPID=y' > .config
+            python3 - << 'EOF'
+          import sys
+          sys.path.insert(0, "lib/kconfiglib")
+          import kconfiglib
+
+          kconf = kconfiglib.Kconfig("src/Kconfig")
+          for sym_name in ("MACH_RPXXXX", "MACH_RP2040", "USBSERIAL", "USB_SERIAL_NUMBER_FROM_CHIPID"):
+              if sym_name in kconf.syms:
+                  kconf.syms[sym_name].set_value(2)
+          kconf.write_config(".config")
+          EOF
+            make olddefconfig
           fi
-          make olddefconfig
           make -j$(nproc)
 
       - name: Guardar klipper.uf2 en el repositorio
