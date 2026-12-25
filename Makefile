@@ -1,29 +1,24 @@
 COMPOSE = podman-compose
+BUILD_ARGS = --podman-build-args="--network=host"
 
-.PHONY: up down build update logs firmware
+.PHONY: up down build update logs
 
-# Levanta todos los contenedores en segundo plano
 up:
-	$(COMPOSE) up -d
+	$(COMPOSE) $(BUILD_ARGS) up -d
 
-# Detiene y elimina los contenedores (conservando volúmenes y config)
 down:
 	$(COMPOSE) down
 
-# Construye las imágenes en riscv64
 build:
-	$(COMPOSE) build
+	$(COMPOSE) $(BUILD_ARGS) build
 
-# Reconstruye desde cero sin caché (descarga últimas versiones de Klipper/Moonraker/Mainsail) y levanta
 update:
-	$(COMPOSE) build --no-cache
+	$(COMPOSE) $(BUILD_ARGS) build --no-cache
 	$(COMPOSE) up -d --force-recreate
 
-# Muestra los logs en tiempo real de todos los servicios
 logs:
 	$(COMPOSE) logs -f
 
-# Compila klipper.uf2 para la Raspberry Pi Pico y lo guarda en ./firmware/
 firmware:
 	mkdir -p firmware
 	docker run --rm -it \
@@ -36,4 +31,3 @@ firmware:
 			make -j\$$(nproc) && \
 			cp out/klipper.uf2 /out/klipper.uf2 \
 		"
-
