@@ -38,7 +38,7 @@ server {
     }
 
     location /websocket {
-        proxy_pass http://moonraker:7125/websocket;
+        proxy_pass http://127.0.0.1:7125/websocket;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
@@ -48,7 +48,7 @@ server {
     }
 
     location ~ ^/(printer|api|access|machine|server)/ {
-        proxy_pass http://moonraker:7125$request_uri;
+        proxy_pass http://127.0.0.1:7125$request_uri;
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
