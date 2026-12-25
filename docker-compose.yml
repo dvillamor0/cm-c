@@ -2,9 +2,11 @@ services:
   klipper:
     build:
       context: ./klipper
+      network: host
     container_name: klipper-riscv64
     restart: unless-stopped
     privileged: true
+    network_mode: host
     volumes:
       - /dev:/dev
       - ./config:/opt/printer_data/config
@@ -15,31 +17,29 @@ services:
   moonraker:
     build:
       context: ./moonraker
+      network: host
     container_name: moonraker-riscv64
     restart: unless-stopped
     depends_on:
       - klipper
+    network_mode: host
     volumes:
       - /dev:/dev
       - ./config:/opt/printer_data/config
       - ./gcodes:/opt/printer_data/gcodes
       - logs:/opt/printer_data/logs
       - comms:/opt/printer_data/comms
-    ports:
-      - "7125:7125"
 
   mainsail:
     build:
       context: ./mainsail
+      network: host
     container_name: mainsail-riscv64
     restart: unless-stopped
     depends_on:
       - moonraker
-    ports:
-      - "80:80"
-      - "443:443"
+    network_mode: host
 
 volumes:
   logs:
   comms:
-
